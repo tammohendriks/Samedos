@@ -1,11 +1,10 @@
 // Helpers for the contact-form notification mail (/api/kontakt).
 //
-// Background: the notification must NOT carry a Reply-To header (M365
-// spoofing history, see comment in kontakt.ts). Outlook's "Antworten"
-// therefore goes to website@samedos.de. As a workaround the mail body
-// contains a button with a pre-filled mailto: link — one click opens a
-// new Outlook message to the requester with subject, greeting and the
-// quoted original already filled in.
+// The notification carries Reply-To = requester, so Outlook's "Antworten"
+// works. On top, the mail body has a button with a pre-filled mailto:
+// link — one click opens a new message to the requester with subject,
+// greeting and the quoted original already filled in. It also works if
+// Reply-To ever has to be removed again (M365 history, see kontakt.ts).
 
 export function escapeHtml(s: string): string {
   return s
@@ -97,12 +96,11 @@ export function buildNotificationHtml(i: NotificationInput): string {
   };
   return `
         <h2 style="margin:0 0 16px">Neue Kontaktanfrage</h2>
-        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px">
           <tr><td bgcolor="#142B49" style="background:#142B49;border-radius:6px;padding:10px 18px">
             <a href="${h.replyHref}" style="color:#ffffff;text-decoration:none;font-family:sans-serif;font-size:15px;font-weight:600">&#9993;&nbsp; Antworten an ${h.name}</a>
           </td></tr>
         </table>
-        <p style="margin:0 0 20px;font-family:sans-serif;font-size:13px;color:#5B6B82">Bitte diesen Button nutzen. Das normale &bdquo;Antworten&ldquo; in Outlook geht an website@samedos.de und erreicht den Absender nicht.</p>
         <table style="border-collapse:collapse;width:100%;font-family:sans-serif;font-size:15px">
           <tr><td style="padding:8px 12px;background:#f6f8fb;font-weight:600;width:160px">Name</td><td style="padding:8px 12px">${h.name}</td></tr>
           <tr><td style="padding:8px 12px;background:#f6f8fb;font-weight:600">E-Mail</td><td style="padding:8px 12px"><a href="mailto:${h.email}">${h.email}</a></td></tr>

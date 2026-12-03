@@ -119,13 +119,16 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
 
   // ── 1. Notification an Jörg ──────────────────────────────────────
-  // ZWINGEND unverändert lassen:
+  // ZWINGEND unverändert lassen (M365 hat Mails im Juni 2026 still
+  // geschluckt, als mehrere davon gleichzeitig geändert wurden):
   //   - from: 'Samedos Website <website@samedos.de>'
   //   - to:   'info@samedos.de'
-  //   - KEIN replyTo (war M365-Spoofing-Trigger)
   //   - HTML-Body, bestehendes Subject-Format
-  // Weil es kein replyTo gibt, landet Outlooks "Antworten" bei
-  // website@. Ersatz: Antworten-Button mit vorausgefülltem mailto:.
+  // replyTo = Anfragende:r ist seit Dez. 2026 drin, damit Outlooks
+  // "Antworten" funktioniert. Vorher per A/B-Test (gleiche Mail mit und
+  // ohne replyTo) geprüft: beide kamen an, Antworten ging an die
+  // richtige Adresse. Falls Mails wieder ausbleiben: replyTo zuerst
+  // verdächtigen; der Antworten-Button im Body funktioniert auch ohne.
   const notificationHtml = buildNotificationHtml({
     vorname,
     nachname,
@@ -139,13 +142,23 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     lang,
   });
 
+  const notification = {
+    from: 'Samedos Website <website@samedos.de>',
+    to: 'info@samedos.de',
+    subject: `[Kontaktformular] ${betreff} — ${vorname} ${nachname}`,
+    html: notificationHtml,
+  };
+
   try {
-    const { error } = await resend.emails.send({
-      from: 'Samedos Website <website@samedos.de>',
-      to: 'info@samedos.de',
-      subject: `[Kontaktformular] ${betreff} — ${vorname} ${nachname}`,
-      html: notificationHtml,
-    });
+    let { error } = await resend.emails.send({ ...notification, replyTo: email });
+
+    // The browser's type="email" check is looser than Resend's (it accepts
+    // e.g. "name@host"). Never lose an enquiry over a rejected Reply-To:
+    // send once more without it — the reply button still has the address.
+    if (error && (error.name === 'validation_error' || error.name === 'invalid_parameter')) {
+      console.warn('[Resend notification] rejected with replyTo, retrying without', error);
+      ({ error } = await resend.emails.send(notification));
+    }
 
     if (error) {
       console.error('[Resend notification error]', error);
@@ -170,8 +183,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   // ── 2. Auto-Reply an Anfragenden ────────────────────────────────
   // Best-effort: an externe Adresse, daher M365-unkritisch.
-  // Bewusst KEIN replyTo (würde sonst dasselbe Spoofing-Muster
-  // erzeugen wie das, was die Notification gekillt hat).
+  // replyTo info@: website@ ist kein echtes Postfach, Antworten auf die
+  // Bestätigung kämen sonst als Unzustellbar zurück. Gleiche Domain wie
+  // From, also kein Spoofing-Muster.
   try {
     const isEN = lang === 'en';
     await resend.emails.send({
@@ -179,6 +193,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         ? 'Samedos Occupational Medicine <website@samedos.de>'
         : 'Samedos Arbeitsmedizin <website@samedos.de>',
       to: email,
+      replyTo: 'info@samedos.de',
       subject: isEN
         ? 'Thank you for your enquiry – Samedos'
         : 'Vielen Dank für Ihre Anfrage – Samedos',
