@@ -10,7 +10,7 @@ interface Props {
 
 const { title, description, ogImage = '/og-default.jpg', noindex = false, lang = 'de', alternateHref } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const site = 'https://samedos.de';
+const site = Astro.site!.origin; // from astro.config.mjs
 
 const deHref = lang === 'de' ? canonicalURL.href : alternateHref ? `${site}${alternateHref}` : null;
 const enHref = lang === 'en' ? canonicalURL.href : alternateHref ? `${site}${alternateHref}` : null;
@@ -22,7 +22,7 @@ const businessSchema = {
   '@type': ['MedicalBusiness', 'LocalBusiness'],
   name: 'Samedos GmbH',
   description: 'Arbeitsmedizin mit Verantwortung — moderne Arbeitsmedizin nach DGUV Vorschrift 2',
-  url: 'https://samedos.de',
+  url: 'https://www.samedos.de',
   telephone: '+494216399776',
   email: 'info@samedos.de',
   priceRange: '€€',
@@ -46,7 +46,7 @@ const businessSchema = {
     latitude: 53.0757,
     longitude: 8.8107,
   },
-  sameAs: ['https://samedos.de'],
+  sameAs: ['https://www.samedos.de'],
 };
 ---
 

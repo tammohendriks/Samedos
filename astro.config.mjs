@@ -7,7 +7,7 @@ import sanity from '@sanity/astro';
 import react from '@astrojs/react';
 
 export default defineConfig({
-  site: 'https://samedos.de',
+  site: 'https://www.samedos.de',
   output: 'static',
 
   vite: {

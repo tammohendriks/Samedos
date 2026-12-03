@@ -4,4 +4,4 @@ Allow: /
 Disallow: /studio/
 Disallow: /api/
 
-Sitemap: https://samedos.de/sitemap-index.xml
+Sitemap: https://www.samedos.de/sitemap-index.xml
