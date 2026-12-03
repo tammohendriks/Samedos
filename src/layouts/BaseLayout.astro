@@ -6,6 +6,7 @@ import HiringNotification from '../components/HiringNotification.astro';
 import TrackingInfoBanner from '../components/TrackingInfoBanner.astro';
 import Seo from '../components/Seo.astro';
 import ClientRouter from 'astro/components/ClientRouter.astro';
+import { Font } from 'astro:assets';
 
 interface Props {
   title: string;
@@ -40,17 +41,12 @@ const {
     <ClientRouter />
     <slot name="head" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=League+Spartan:wght@600;700;800&display=optional"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=League+Spartan:wght@600;700;800&display=optional"
-      rel="stylesheet"
-    />
+    <!-- Self-hosted fonts (see `fonts` in astro.config.mjs). Both are
+         variable fonts: one file per subset holds every weight, so filter
+         by subset only (Astro lists the shared file under the first weight).
+         Result: one preloaded latin file per family. -->
+    <Font cssVariable="--font-dm-sans" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-league-spartan" preload={[{ subset: 'latin' }]} />
   </head>
   <body>
     <Header lang={lang} alternateHref={alternateHref} />
