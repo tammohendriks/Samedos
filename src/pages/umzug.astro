@@ -1,0 +1,164 @@
+---
+// Landing page for visitors of the old joerg-janssen.de (Strato redirects
+// the whole domain here). Deliberately WITHOUT BaseLayout: no header,
+// footer, nav, language switcher or web fonts — just the message and a
+// redirect to the homepage after 10 seconds.
+//
+// SEO: noindex only. No rel=canonical (Google treats noindex + canonical
+// to another URL as contradictory signals) and no robots.txt Disallow
+// (a blocked page can't be crawled, so Google would never see the noindex).
+// Excluded from the sitemap in astro.config.mjs.
+//
+// Redirect target is the relative "/" so it works on www, apex and Vercel
+// preview deployments alike.
+//
+// <style is:global>: the page is standalone. Astro's scoping would turn the
+// `*` reset into an attribute selector that beats `body` and wipes out the
+// body padding.
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Fallback for browsers without JS -->
+    <meta http-equiv="refresh" content="10;url=/" />
+
+    <meta name="robots" content="noindex, follow" />
+
+    <title>Dr. Jörg Janssen — jetzt bei Samedos Arbeitsmedizin Bremen</title>
+    <meta
+      name="description"
+      content="Dr. Jörg Janssen hat Samedos Arbeitsmedizin gegründet — mit vollem Fokus auf Arbeitsmedizin in Bremen-Findorff. Hier geht es zur neuen Website."
+    />
+
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <style is:global>
+      /* Brand tokens mirror src/styles/global.css (navy, navy-2, mint) */
+      *,
+      *::before,
+      *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body { height: 100%; }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+        /* Mint glow top right, drawn as a background layer so nothing
+           overflows the viewport (no sideways scrolling on phones). */
+        background:
+          radial-gradient(circle 250px at calc(100% - 50px) 50px, rgba(100,197,174,.18), transparent 70%),
+          linear-gradient(135deg, #142B49 0%, #29466B 100%);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem 1.5rem;
+        color: #fff;
+      }
+
+      .container {
+        max-width: 580px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        font-size: 0.82rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #64C5AE;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+      }
+
+      h1 {
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        margin-bottom: 1.25rem;
+        line-height: 1.2;
+        font-weight: 700;
+      }
+
+      p {
+        font-size: 1.05rem;
+        line-height: 1.65;
+        margin-bottom: 1.75rem;
+        color: rgba(255,255,255,.85);
+      }
+
+      strong { color: #64C5AE; }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #64C5AE;
+        color: #142B49;
+        padding: 0.95rem 1.75rem;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.97rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(100,197,174,.35);
+      }
+
+      .btn:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn { transition: none; }
+        .btn:hover { transform: none; }
+      }
+
+      .countdown {
+        margin-top: 2rem;
+        margin-bottom: 0;
+        font-size: 0.85rem;
+        color: rgba(255,255,255,.5);
+      }
+
+      .countdown span {
+        display: inline-block;
+        min-width: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <p class="eyebrow">Samedos Arbeitsmedizin Bremen</p>
+      <h1>Willkommen bei Samedos</h1>
+      <p>
+        Dr. Jörg Janssen hat <strong>Samedos Arbeitsmedizin</strong> gegründet —
+        mit vollem Fokus auf Arbeitsmedizin in Bremen-Findorff.
+        Erweitertes Team, moderne Räume, alle bekannten Leistungen.
+      </p>
+      <a href="/" class="btn">Zur neuen Website →</a>
+      <p class="countdown">
+        Automatische Weiterleitung in <span id="count">10</span> Sekunden.
+      </p>
+    </main>
+
+    <script is:inline>
+      (function () {
+        var seconds = 10;
+        var el = document.getElementById('count');
+        var timer = setInterval(function () {
+          seconds -= 1;
+          if (el) el.textContent = String(seconds);
+          if (seconds <= 0) {
+            clearInterval(timer);
+            window.location.replace('/');
+          }
+        }, 1000);
+      })();
+    </script>
+  </body>
+</html>

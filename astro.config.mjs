@@ -21,7 +21,8 @@ export default defineConfig({
         !page.includes('/impressum') &&
         !page.includes('/en/legal-notice') &&
         !page.includes('/studio') &&
-        !page.includes('/api/'),
+        !page.includes('/api/') &&
+        !page.includes('/umzug'),
       i18n: {
         defaultLocale: 'de',
         locales: {
