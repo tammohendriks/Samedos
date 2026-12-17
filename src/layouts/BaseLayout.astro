@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import SiteAnnouncement from '../components/SiteAnnouncement.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import HiringNotification from '../components/HiringNotification.astro';
@@ -49,6 +50,7 @@ const {
     <Font cssVariable="--font-league-spartan" preload={[{ subset: 'latin' }]} />
   </head>
   <body>
+    <SiteAnnouncement lang={lang} />
     <Header lang={lang} alternateHref={alternateHref} />
     <main>
       <slot />
