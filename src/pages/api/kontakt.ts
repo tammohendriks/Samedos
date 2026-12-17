@@ -4,6 +4,7 @@ import type { APIRoute } from 'astro';
 import { Resend } from 'resend';
 import { findSubjectByKey } from '../../data/contactSubjects';
 import { buildNotificationHtml } from '../../lib/contactMail';
+import { announcement, isAnnouncementActive } from '../../data/announcement';
 
 const resend = new Resend(import.meta.env.RESEND_API_KEY);
 
@@ -32,12 +33,20 @@ const ADDRESS      = 'Timmersloher Straße 82, 28215 Bremen-Findorff';
 const PHONE        = '0421 354366';
 const MOBILE       = '+49 1575 0376234';
 
-function autoReplyDE(firstName: string): string {
+// closureNotice: set during a closure (src/data/announcement.ts) and then
+// replaces the "1–2 Werktage" promise.
+function autoReplyDE(firstName: string, closureNotice: string | null): string {
+  const intro = closureNotice
+    ? `vielen Dank für Ihre Nachricht. Wir haben Ihre Anfrage erhalten.
+
+${closureNotice} Bei dringenden Anliegen erreichen Sie uns mobil unter ${MOBILE}.`
+    : `vielen Dank für Ihre Nachricht. Wir haben Ihre Anfrage erhalten und melden uns innerhalb von 1–2 Werktagen bei Ihnen zurück.
+
+Da wir oft direkt bei unseren Kunden vor Ort sind, kann es vereinzelt zu kurzen Verzögerungen kommen. Bei dringenden Anliegen erreichen Sie uns mobil unter ${MOBILE}.`;
+
   return `Hallo ${firstName},
 
-vielen Dank für Ihre Nachricht. Wir haben Ihre Anfrage erhalten und melden uns innerhalb von 1–2 Werktagen bei Ihnen zurück.
-
-Da wir oft direkt bei unseren Kunden vor Ort sind, kann es vereinzelt zu kurzen Verzögerungen kommen. Bei dringenden Anliegen erreichen Sie uns mobil unter ${MOBILE}.
+${intro}
 
 Wir freuen uns darauf, mit Ihnen ins Gespräch zu kommen.
 
@@ -53,12 +62,18 @@ E-Mail:  info@samedos.de
 Web:     www.samedos.de`;
 }
 
-function autoReplyEN(firstName: string): string {
+function autoReplyEN(firstName: string, closureNotice: string | null): string {
+  const intro = closureNotice
+    ? `thank you for your message. We have received your request.
+
+${closureNotice} For urgent matters you can reach us on mobile at ${MOBILE}.`
+    : `thank you for your message. We have received your request and will get back to you within 1–2 business days.
+
+Since we are often on site with our clients, brief delays may occur. For urgent matters you can reach us on mobile at ${MOBILE}.`;
+
   return `Hello ${firstName},
 
-thank you for your message. We have received your request and will get back to you within 1–2 business days.
-
-Since we are often on site with our clients, brief delays may occur. For urgent matters you can reach us on mobile at ${MOBILE}.
+${intro}
 
 We look forward to speaking with you.
 
@@ -188,6 +203,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   // From, also kein Spoofing-Muster.
   try {
     const isEN = lang === 'en';
+    const closureNotice = isAnnouncementActive() ? announcement[lang].replyNotice : null;
     await resend.emails.send({
       from: isEN
         ? 'Samedos Occupational Medicine <website@samedos.de>'
@@ -197,7 +213,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       subject: isEN
         ? 'Thank you for your enquiry – Samedos'
         : 'Vielen Dank für Ihre Anfrage – Samedos',
-      text: isEN ? autoReplyEN(vorname) : autoReplyDE(vorname),
+      text: isEN ? autoReplyEN(vorname, closureNotice) : autoReplyDE(vorname, closureNotice),
     });
   } catch (replyErr) {
     console.error('[Auto-Reply failed (non-fatal)]', replyErr);

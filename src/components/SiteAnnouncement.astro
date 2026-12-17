@@ -1,11 +1,14 @@
 ---
-// Site-wide announcement bar above the header (holidays, closures, …).
-// Not dismissable on purpose: this is practice information.
+// Site-wide announcement bar above the header. Not dismissable on purpose:
+// this is practice information. Dates and texts live in
+// src/data/announcement.ts (shared with the contact form and auto-reply).
 //
 // The site is built statically, so the date check below runs at BUILD time.
-// A page built before END stays in the HTML after END; the inline script
-// then hides the bar in the browser (and again after every ClientRouter
-// navigation). The next deploy after END removes it from the HTML entirely.
+// A page built before the end date keeps the bar in its HTML; the inline
+// script then removes it in the browser (and again after every
+// ClientRouter navigation). The next deploy removes it from the HTML.
+
+import { announcement, isAnnouncementActive, ANNOUNCEMENT_END } from '../data/announcement';
 
 interface Props {
   lang?: 'de' | 'en';
@@ -13,35 +16,12 @@ interface Props {
 
 const { lang = 'de' } = Astro.props;
 
-// === CONFIGURATION — for a new announcement, change these values ===
-
-const ACTIVE = true;
-// Bar disappears from this moment on. Explicit German time zone: the Vercel
-// build runs in UTC and visitors' browsers in their own zone. CET = +01:00
-// in winter, CEST = +02:00 in summer.
-const END = '2027-01-08T00:00:00+01:00';
-
-const texts = {
-  de: {
-    label: 'Winterpause',
-    body: 'Unsere Praxis ist vom 19.12.2026 bis einschließlich 07.01.2027 geschlossen. Ab 08.01.2027 sind wir wieder für Sie da.',
-    urgent: 'In dringenden Fällen:',
-  },
-  en: {
-    label: 'Winter break',
-    body: 'Our practice is closed from 19 Dec 2026 to 7 Jan 2027 (inclusive). We will be back for you from 8 Jan 2027.',
-    urgent: 'For urgent matters:',
-  },
-};
-
-// === END OF CONFIGURATION ===
-
 // Same number and formatting as everywhere else on the site
 const PHONE = '+49 1575 0376234';
 const PHONE_HREF = 'tel:+4915750376234';
 
-const shouldRender = ACTIVE && Date.now() < new Date(END).getTime();
-const t = texts[lang];
+const shouldRender = isAnnouncementActive();
+const t = announcement[lang];
 ---
 
 {shouldRender && (
@@ -61,7 +41,7 @@ const t = texts[lang];
         <strong class="font-heading font-bold">{t.label}</strong>
       </div>
 
-      <p class="flex-1 leading-snug">{t.body}</p>
+      <p class="flex-1 leading-snug">{t.banner}</p>
 
       <p class="shrink-0 font-medium">
         {t.urgent}{' '}
@@ -70,7 +50,7 @@ const t = texts[lang];
     </div>
   </div>
 
-  <script is:inline define:vars={{ end: END }}>
+  <script is:inline define:vars={{ end: ANNOUNCEMENT_END }}>
     // Runs once on first load. ClientRouter skips identical inline scripts
     // on later navigations, hence the after-swap listener.
     function hideExpiredAnnouncement() {
