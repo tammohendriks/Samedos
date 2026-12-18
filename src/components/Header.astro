@@ -1,4 +1,6 @@
 ---
+import SiteAnnouncement from './SiteAnnouncement.astro';
+
 interface Props {
   alternateHref?: string;
   lang?: 'de' | 'en';
@@ -85,6 +87,8 @@ const showSwitcher = !!alternateHref;
 ---
 
 <header class="sticky top-0 z-50 bg-white/85 backdrop-blur-md [backdrop-filter:saturate(160%)_blur(12px)] border-b border-border">
+  <!-- Holiday/closure bar (only while active) — inside the sticky header so it stays visible -->
+  <SiteAnnouncement lang={lang} />
   <div class="max-w-[1200px] mx-auto px-6 flex items-center justify-between py-3">
 
     <a href={homeHref} class="flex items-center gap-2 shrink-0" aria-label="Samedos – Startseite">

@@ -1,63 +1,76 @@
 ---
-// Site-wide announcement bar above the header. Not dismissable on purpose:
-// this is practice information. Dates and texts live in
-// src/data/announcement.ts (shared with the contact form and auto-reply).
+// Announcement bar, rendered as the first child of the sticky <header>
+// (Header.astro), so it stays visible while scrolling without any extra
+// sticky/offset logic. Not dismissable on purpose: this is practice
+// information. Dates and texts live in src/data/announcement.ts (shared
+// with the contact pages and the auto-reply).
+//
+// Layout: centred, in parts instead of one long sentence.
+//   < md : [i] Winterpause 19.12.2026 – 10.01.2027
+//          Dringend: Dr. Janssen +49 …
+//   md   : both parts on one line, full urgent label
+//   lg+  : adds "· ab 11.01.2027 wieder für Sie da" and a divider
 //
 // The site is built statically, so the date check below runs at BUILD time.
 // A page built before the end date keeps the bar in its HTML; the inline
-// script then removes it in the browser (and again after every
-// ClientRouter navigation). The next deploy removes it from the HTML.
+// script then removes everything marked [data-announcement] in the browser
+// (on load, once the DOM is complete, and after every ClientRouter
+// navigation). The next deploy removes it from the HTML.
 
-import { announcement, isAnnouncementActive, ANNOUNCEMENT_END } from '../data/announcement';
+import {
+  announcement,
+  isAnnouncementActive,
+  ANNOUNCEMENT_END,
+  URGENT_PHONE,
+  URGENT_PHONE_HREF,
+} from '../data/announcement';
 
 interface Props {
   lang?: 'de' | 'en';
 }
 
 const { lang = 'de' } = Astro.props;
-
-// Same number and formatting as everywhere else on the site
-const PHONE = '+49 1575 0376234';
-const PHONE_HREF = 'tel:+4915750376234';
-
 const shouldRender = isAnnouncementActive();
 const t = announcement[lang];
 ---
 
 {shouldRender && (
-  <div
-    data-site-announcement
-    role="region"
-    aria-label={t.label}
-    class="bg-mint text-navy border-b border-navy/10"
-  >
-    <div class="max-w-[1200px] mx-auto px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-4 text-[0.88rem]">
-      <div class="flex items-center gap-2 shrink-0">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <div data-announcement role="region" aria-label={t.label} class="bg-mint text-navy">
+    <div class="max-w-[1200px] mx-auto px-6 py-2.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[0.85rem] leading-snug text-center">
+      <p class="flex items-center gap-2">
+        <svg class="shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10" />
           <line x1="12" y1="8" x2="12" y2="12" />
           <line x1="12" y1="16" x2="12.01" y2="16" />
         </svg>
-        <strong class="font-heading font-bold">{t.label}</strong>
-      </div>
+        <span>
+          <strong class="font-heading font-bold mr-1.5">{t.label}</strong>
+          {t.bannerDates}
+          <span class="hidden lg:inline"><span class="mx-2 opacity-60" aria-hidden="true">·</span>{t.bannerBack}</span>
+        </span>
+      </p>
 
-      <p class="flex-1 leading-snug">{t.banner}</p>
+      <span class="hidden lg:block w-px h-4 bg-navy/25" aria-hidden="true"></span>
 
-      <p class="shrink-0 font-medium">
-        {t.urgent}{' '}
-        <a href={PHONE_HREF} class="underline underline-offset-2 hover:text-navy/70 transition-colors tabular-nums whitespace-nowrap">{PHONE}</a>
+      <p>
+        <span class="md:hidden">{t.urgentShort}</span>
+        <span class="hidden md:inline">{t.urgent},</span>{' '}
+        <a href={URGENT_PHONE_HREF} class="font-semibold underline underline-offset-2 hover:text-navy/70 transition-colors tabular-nums whitespace-nowrap">{URGENT_PHONE}</a>
       </p>
     </div>
   </div>
 
   <script is:inline define:vars={{ end: ANNOUNCEMENT_END }}>
     // Runs once on first load. ClientRouter skips identical inline scripts
-    // on later navigations, hence the after-swap listener.
-    function hideExpiredAnnouncement() {
+    // on later navigations, hence the after-swap listener. DOMContentLoaded
+    // catches [data-announcement] elements further down the page (e.g. the
+    // notice on the contact page), which don't exist yet when this runs.
+    function hideExpiredAnnouncements() {
       if (Date.now() < new Date(end).getTime()) return;
-      document.querySelector('[data-site-announcement]')?.remove();
+      document.querySelectorAll('[data-announcement]').forEach((el) => el.remove());
     }
-    hideExpiredAnnouncement();
-    document.addEventListener('astro:after-swap', hideExpiredAnnouncement);
+    hideExpiredAnnouncements();
+    document.addEventListener('DOMContentLoaded', hideExpiredAnnouncements);
+    document.addEventListener('astro:after-swap', hideExpiredAnnouncements);
   </script>
 )}
