@@ -5,11 +5,15 @@
 // information. Dates and texts live in src/data/announcement.ts (shared
 // with the contact pages and the auto-reply).
 //
-// Layout: centred, in parts instead of one long sentence.
-//   < md : [i] Winterpause 19.12.2026 – 10.01.2027
-//          Dringend: Dr. Janssen +49 …
-//   md   : both parts on one line, full urgent label
-//   lg+  : adds "· ab 11.01.2027 wieder für Sie da" and a divider
+// A navy bar aligned to the header's 1200px container (same edges as logo
+// and nav), no accidental wrapping at any width:
+//   lg+ : (📅) Vom … geschlossen.          (☎) In dringenden Fällen
+//              Ab … wieder für Sie da.         Dr. Jörg Janssen · +49 …
+//   <lg : [● WINTERPAUSE] 21.12. – 08.01.               Details ⌄
+//         (md: full first sentence instead of the short dates; < 400px:
+//         chevron only, so the dates never get clipped)
+//         tap → panel with both sentences and a call card (native
+//         <details>, so it works without JS and is keyboard accessible)
 //
 // The site is built statically, so the date check below runs at BUILD time.
 // A page built before the end date keeps the bar in its HTML; the inline
@@ -21,6 +25,7 @@ import {
   announcement,
   isAnnouncementActive,
   ANNOUNCEMENT_END,
+  URGENT_NAME,
   URGENT_PHONE,
   URGENT_PHONE_HREF,
 } from '../data/announcement';
@@ -35,29 +40,76 @@ const t = announcement[lang];
 ---
 
 {shouldRender && (
-  <div data-announcement role="region" aria-label={t.label} class="bg-mint text-navy">
-    <div class="max-w-[1200px] mx-auto px-6 py-2.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[0.85rem] leading-snug text-center">
-      <p class="flex items-center gap-2">
-        <svg class="shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
-        </svg>
-        <span>
-          <strong class="font-heading font-bold mr-1.5">{t.label}</strong>
-          {t.bannerDates}
-          <span class="hidden lg:inline"><span class="mx-2 opacity-60" aria-hidden="true">·</span>{t.bannerBack}</span>
+  <div data-announcement role="region" aria-label={t.label} class="bg-navy text-white text-[0.8125rem] leading-snug">
+
+    {/* ── Desktop ─────────────────────────────────────────────────── */}
+    <div class="hidden lg:flex max-w-[1200px] mx-auto px-6 py-2.5 items-center justify-between gap-10">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <span class="ann-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
         </span>
-      </p>
+        <p class="whitespace-nowrap">
+          <span class="block font-medium text-white">{t.closed}</span>
+          <span class="block text-white/60">{t.back}</span>
+        </p>
+      </div>
 
-      <span class="hidden lg:block w-px h-4 bg-navy/25" aria-hidden="true"></span>
-
-      <p>
-        <span class="md:hidden">{t.urgentShort}</span>
-        <span class="hidden md:inline">{t.urgent},</span>{' '}
-        <a href={URGENT_PHONE_HREF} class="font-semibold underline underline-offset-2 hover:text-navy/70 transition-colors tabular-nums whitespace-nowrap">{URGENT_PHONE}</a>
-      </p>
+      <a href={URGENT_PHONE_HREF} class="group flex items-center gap-3.5 shrink-0 whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mint">
+        <span class="ann-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+        </span>
+        <span>
+          <span class="block text-white/60">{t.urgentLabel}</span>
+          <span class="block">
+            <span class="font-medium text-white">{URGENT_NAME}</span>
+            <span class="mx-1.5 text-white/30" aria-hidden="true">·</span>
+            <span class="font-semibold tabular-nums text-white transition-colors group-hover:text-mint">{URGENT_PHONE}</span>
+          </span>
+        </span>
+      </a>
     </div>
+
+    {/* ── Mobile / tablet ─────────────────────────────────────────── */}
+    <details class="ann-details lg:hidden">
+      <summary class="list-none cursor-pointer select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-mint">
+        <div class="flex items-center justify-between gap-4 h-10 px-6">
+          <span class="flex items-center gap-2.5 min-w-0 overflow-hidden whitespace-nowrap">
+            <span class="ann-chip"><span class="ann-dot" aria-hidden="true"></span>{t.label}</span>
+            <span class="font-medium md:hidden">{t.shortDates}</span>
+            <span class="font-medium hidden md:inline">{t.closed}</span>
+          </span>
+          <span class="flex items-center gap-1 shrink-0 text-white/65">
+            <span class="max-[399px]:sr-only">{t.details}</span>
+            <svg class="ann-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+        </div>
+      </summary>
+
+      <div class="px-6 pt-1 pb-5">
+        <p class="text-[0.9rem] leading-relaxed text-white/85">
+          <span class="text-white font-medium">{t.closed}</span>{' '}{t.back}
+        </p>
+        <a href={URGENT_PHONE_HREF} class="mt-4 flex items-center gap-3.5 rounded-xl bg-white/[0.06] ring-1 ring-inset ring-white/10 px-4 py-3 transition-colors active:bg-white/10 hover:bg-white/10 sm:max-w-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+          <span class="grid place-items-center w-10 h-10 shrink-0 rounded-full bg-mint text-navy">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </span>
+          <span class="flex flex-col min-w-0 leading-tight">
+            <span class="text-[0.75rem] text-white/60">{t.urgentLabel}</span>
+            <span class="mt-0.5 text-[0.9rem] font-medium">{URGENT_NAME}</span>
+            <span class="mt-0.5 text-[0.95rem] font-semibold tabular-nums text-mint">{URGENT_PHONE}</span>
+          </span>
+        </a>
+      </div>
+    </details>
   </div>
 
   <script is:inline define:vars={{ end: ANNOUNCEMENT_END }}>
@@ -74,3 +126,82 @@ const t = announcement[lang];
     document.addEventListener('astro:after-swap', hideExpiredAnnouncements);
   </script>
 )}
+
+<style>
+  .ann-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+    padding: 0.2rem 0.65rem 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgb(100 197 174 / 0.14);
+    color: var(--color-mint);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .ann-icon {
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: rgb(100 197 174 / 0.14);
+    color: var(--color-mint);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  a:hover .ann-icon {
+    background: var(--color-mint);
+    color: var(--color-navy);
+  }
+
+  .ann-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgb(100 197 174 / 0.22);
+  }
+
+  .ann-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ann-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .ann-details[open] .ann-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Smooth open/close where supported (Chrome 131+); elsewhere it just snaps */
+  @supports (interpolate-size: allow-keywords) {
+    .ann-details {
+      interpolate-size: allow-keywords;
+    }
+
+    .ann-details::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height 0.25s ease, content-visibility 0.25s allow-discrete;
+    }
+
+    .ann-details[open]::details-content {
+      height: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ann-chevron,
+    .ann-details::details-content {
+      transition: none;
+    }
+  }
+</style>

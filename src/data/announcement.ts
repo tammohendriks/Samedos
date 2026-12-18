@@ -23,35 +23,40 @@ export function isAnnouncementActive(now: number = Date.now()): boolean {
 }
 
 // Emergency contact during the closure: Dr. Jörg Janssen's mobile
+export const URGENT_NAME = 'Dr. Jörg Janssen';
 export const URGENT_PHONE = '+49 1575 0376234';
 export const URGENT_PHONE_HREF = 'tel:+4915750376234';
 
 export const announcement = {
   de: {
     label: 'Winterpause',
-    // Banner, in parts so it can drop the middle part on smaller screens
-    bannerDates: '19.12.2026 – 10.01.2027',
-    bannerBack: 'ab 11.01.2027 wieder für Sie da',
-    urgent: 'In dringenden Fällen: Dr. Jörg Janssen',
-    urgentShort: 'Dringend: Dr. Janssen',
+    // Banner: the two sentences (desktop shows both, the mobile bar shows
+    // shortDates and the sentences in its expandable panel)
+    closed: 'Vom 21.12.2026 bis 08.01.2027 ist unsere Praxis geschlossen.',
+    back: 'Ab dem 11.01.2027 sind wir frisch ausgeruht wieder für Sie da.',
+    shortDates: '21.12. – 08.01.',
+    urgentLabel: 'In dringenden Fällen',
+    details: 'Details',
     // Box above the contact form
     contactNotice:
-      'Wegen unserer Winterpause vom 19.12.2026 bis 10.01.2027 kann die Antwort auf Ihre Anfrage länger dauern als gewohnt. Ab dem 11.01.2027 sind wir wieder für Sie da.',
+      'Wegen unserer Winterpause vom 21.12.2026 bis 08.01.2027 kann die Antwort auf Ihre Anfrage länger dauern als gewohnt. Ab dem 11.01.2027 sind wir frisch ausgeruht wieder für Sie da.',
     // Form success message + auto-reply, instead of "1–2 Werktage"
     replyNotice:
-      'Bitte beachten Sie: Unsere Praxis ist vom 19.12.2026 bis einschließlich 10.01.2027 geschlossen. Anfragen aus dieser Zeit beantworten wir ab dem 11.01.2027.',
+      'Bitte beachten Sie: Vom 21.12.2026 bis 08.01.2027 ist unsere Praxis geschlossen. Ab dem 11.01.2027 sind wir frisch ausgeruht wieder für Sie da und beantworten Ihre Anfrage so schnell wie möglich.',
     replyUrgent: 'Bei dringenden Anliegen erreichen Sie Dr. Jörg Janssen mobil unter',
   },
   en: {
     label: 'Winter break',
-    bannerDates: '19 Dec 2026 – 10 Jan 2027',
-    bannerBack: 'back for you from 11 Jan 2027',
-    urgent: 'For urgent matters: Dr. Jörg Janssen',
-    urgentShort: 'Urgent: Dr. Janssen',
+    // \u00a0 = non-breaking space, keeps "8 Jan 2027" together when wrapping
+    closed: 'Our practice is closed from 21\u00a0Dec\u00a02026 to 8\u00a0Jan\u00a02027.',
+    back: 'We will be back for you, refreshed and rested, from 11\u00a0Jan\u00a02027.',
+    shortDates: '21 Dec – 8 Jan',
+    urgentLabel: 'For urgent matters',
+    details: 'Details',
     contactNotice:
-      'Due to our winter break from 19 Dec 2026 to 10 Jan 2027, replies to your enquiry may take longer than usual. We will be back for you from 11 Jan 2027.',
+      'Due to our winter break from 21 Dec 2026 to 8 Jan 2027, replies to your enquiry may take longer than usual. We will be back for you, refreshed and rested, from 11 Jan 2027.',
     replyNotice:
-      'Please note: our practice is closed from 19 Dec 2026 to 10 Jan 2027 (inclusive). We will reply to enquiries received during this time from 11 Jan 2027.',
+      'Please note: our practice is closed from 21 Dec 2026 to 8 Jan 2027. We will be back for you, refreshed and rested, from 11 Jan 2027 and will reply to your enquiry as soon as possible.',
     replyUrgent: 'For urgent matters you can reach Dr. Jörg Janssen on mobile at',
   },
 } as const;
